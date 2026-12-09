@@ -1,0 +1,78 @@
+{
+  "A1": [
+    "GET /api/produtos",
+    401
+  ],
+  "A2": [
+    "POST /api/categorias",
+    403
+  ],
+  "C1": [
+    "GET /api/categorias",
+    200
+  ],
+  "P1": [
+    "GET /api/produtos",
+    200
+  ],
+  "P2": [
+    "POST /api/produtos",
+    409
+  ],
+  "P3": [
+    "PUT /api/produtos/1",
+    422
+  ],
+  "P4": [
+    "PUT /api/produtos/1",
+    422
+  ],
+  "P5": [
+    "PUT /api/produtos/1",
+    422
+  ],
+  "P6": [
+    "PUT /api/produtos/1",
+    422
+  ],
+  "P7": [
+    "PUT /api/produtos/1",
+    422
+  ],
+  "P8": [
+    "PUT /api/produtos/1",
+    404
+  ],
+  "P9": [
+    "GET /api/produtos/1",
+    200
+  ],
+  "C2": [
+    "GET /api/categorias/1",
+    404
+  ],
+  "p95_ms": 31.4,
+  "reinicio_s": 6.48,
+  "R1": [
+    "GET /api/produtos",
+    200
+  ],
+  "R2": [
+    "GET /api/produtos/1",
+    200
+  ],
+  "D1": [
+    "DELETE /api/produtos/1",
+    200
+  ],
+  "D2": [
+    "GET /api/produtos/1",
+    404
+  ],
+  "A3": [
+    "GET /api/produtos",
+    401
+  ],
+  "testes": "Found 8 test(s).\nOperations to perform:\n  Apply all migrations: auth, contenttypes, estoque, sessions\nRunning migrations:\n  Applying contenttypes.0001_initial... OK\n  Applying contenttypes.0002_remove_content_type_name... OK\n  Applying auth.0001_initial... OK\n  Applying auth.0002_alter_permission_name_max_length... OK\n  Applying auth.0003_alter_user_email_max_length... OK\n  Applying auth.0004_alter_user_username_opts... OK\n  Applying auth.0005_alter_user_last_login_null... OK\n  Applying auth.0006_require_contenttypes_0002... OK\n  Applying auth.0007_alter_validators_add_error_messages... OK\n  Applying auth.0008_alter_user_username_max_length... OK\n  Applying auth.0009_alter_user_last_name_max_length... OK\n  Applying auth.0010_alter_group_name_max_length... OK\n  Applying auth.0011_update_proxy_permissions... OK\n  Applying auth.0012_alter_user_first_name_max_length... OK\n  Applying estoque.0001_initial... OK\n  Applying sessions.0001_initial... OK\nSystem check identified no issues (0 silenced).\nCreating test database for alias 'default' ('test_estoque')...\ntest_categoria_em_uso (estoque.tests.InventarioTests.test_categoria_em_uso) ... ok\ntest_crud_categoria (estoque.tests.InventarioTests.test_crud_categoria) ... ok\ntest_crud_produto (estoque.tests.InventarioTests.test_crud_produto) ... ok\ntest_csrf (estoque.tests.InventarioTests.test_csrf) ... ok\ntest_documentacao (estoque.tests.InventarioTests.test_documentacao) ... ok\ntest_login_logout (estoque.tests.InventarioTests.test_login_logout) ... ok\ntest_saldo_negativo (estoque.tests.InventarioTests.test_saldo_negativo) ... ok\ntest_sku_unico (estoque.tests.InventarioTests.test_sku_unico) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.723s\n\nOK\nDestroying test database for alias 'default' ('test_estoque')...\n",
+  "migracoes": "No changes detected\n"
+}
