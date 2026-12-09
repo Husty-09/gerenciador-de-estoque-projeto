@@ -1,0 +1,8 @@
+.git
+.venv
+.env
+tmp
+*.zip
+*.sqlite3
+docs
+output

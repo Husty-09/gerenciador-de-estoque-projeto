@@ -1,0 +1,29 @@
+name: Verificação e entrega
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: chave-efemera-de-integracao
+      POSTGRES_PASSWORD: senha-efemera-de-integracao
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d
+      - run: docker compose run --rm web python manage.py makemigrations --check --dry-run
+      - run: docker compose run --rm web python manage.py test -v 2
+      - run: curl --retry 10 --retry-all-errors --fail http://127.0.0.1:8000/api/openapi.json > /dev/null
+      - if: always()
+        run: docker compose down -v
+  cd:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git archive --format=zip -o estoque.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: estoque-distribuicao
+          path: estoque.zip

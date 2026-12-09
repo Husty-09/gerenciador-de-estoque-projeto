@@ -38,7 +38,7 @@ def entrar(request, dados: Credenciais):
     if user is None:
         return JsonResponse({"detail":"Credenciais inválidas."}, status=401)
     login(request, user)
-    return {"usuario":user.get_username()}
+    return JsonResponse({"usuario":user.get_username()})
 
 @api.post("/logout", tags=["Sessão"], summary="Encerrar sessão")
 def sair(request):
