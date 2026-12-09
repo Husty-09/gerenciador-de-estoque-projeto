@@ -1,0 +1,44 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Almoxarifado · Estoque</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4ee;color:#16382f;font:16px "Segoe UI",sans-serif}header{background:#173c32;color:white;padding:18px 6%;display:flex;align-items:center;justify-content:space-between}header strong{letter-spacing:.12em}main{max-width:1100px;margin:52px auto;padding:0 22px}h1{font-size:clamp(30px,5vw,52px);margin:0 0 25px;letter-spacing:-.05em}h2{font-size:22px}section,dialog{background:white;border:1px solid #cbd7cf;border-radius:12px;padding:26px;margin-bottom:20px}dialog{margin:auto;width:min(420px,95vw)}dialog::backdrop{background:#15372f66}label{display:grid;gap:6px;margin:12px 0}input,select,button{font:inherit;padding:9px 12px;border-radius:6px;border:1px solid #9daea3}button{background:#21634e;color:white;border:0;cursor:pointer}button.alt{background:#e4eee7;color:#204636}button+button{margin-left:6px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px 6px;border-bottom:1px solid #dae3dd}th{font-size:13px;color:#526c61}.alert{color:#87410c;font-weight:600}#login{max-width:400px;margin:10vh auto}#msg,.error{color:#94391e}a{color:inherit}
+</style><header><strong>ALMOXARIFADO</strong>{% if request.user.is_authenticated %}<button class="alt" onclick="signout()">Sair</button>{% endif %}</header><main>
+{% if request.user.is_authenticated %}<h1>Inventário</h1><section><div class="row"><h2>Produtos</h2><button onclick="edit('produtos')">Adicionar produto</button></div><div class="scroll"><table><thead><tr><th>SKU</th><th>Produto</th><th>Categoria</th><th>Saldo / mínimo</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="produtos"></tbody></table></div></section><section><div class="row"><h2>Categorias</h2><button onclick="edit('categorias')">Adicionar categoria</button></div><table><tbody id="categorias"></tbody></table></section><a href="/api/docs">Documentação da API</a>
+<dialog><form id="editor"><h2 id="heading"></h2><div id="fields"></div><p class="error" role="alert"></p><button>Salvar</button><button type="button" class="alt" onclick="dlg.close()">Cancelar</button></form></dialog>
+{% else %}<section id="login"><h1>Entrar</h1><form id="signin"><label>Usuário<input name="usuario" autocomplete="username" required></label><label>Senha<input name="senha" type="password" autocomplete="current-password" required></label><button>Acessar estoque</button></form></section>{% endif %}
+<p id="msg" role="alert"></p></main><script>
+const el=id=>document.getElementById(id), dlg=document.querySelector('dialog');
+let catalog=[],products=[];
+async function call(path,method='GET',data){
+ const token=document.cookie.split('; ').find(x=>x.startsWith('csrftoken='))?.slice(10);
+ const r=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json','X-CSRFToken':token||''},body:data?JSON.stringify(data):undefined});
+ if(!r.ok){const err=await r.json().catch(()=>({}));throw Error(typeof err.detail==='string'?err.detail:'Verifique os campos e tente novamente.')}
+ return r.json()
+}
+const report=e=>el('msg').textContent=e.message;
+el('signin')?.addEventListener('submit',async e=>{e.preventDefault();try{await call('login','POST',Object.fromEntries(new FormData(e.target)));location.reload()}catch(e){report(e)}});
+async function signout(){try{await call('logout','POST');location.reload()}catch(e){report(e)}}
+function button(label,action){const b=document.createElement('button');b.className='alt';b.textContent=label;b.onclick=action;return b}
+async function refresh(){
+ [catalog,products]=await Promise.all([call('categorias'),call('produtos')]);
+ for(const [key,items] of [['produtos',products],['categorias',catalog]]){
+ const body=el(key);body.replaceChildren();
+ if(!items.length)body.insertRow().insertCell().textContent='Nenhum registro.';
+ for(const item of items){const row=body.insertRow(),low=item.saldo<=item.minimo;
+ const cells=key==='produtos'?[item.sku,item.nome,catalog.find(c=>c.id===item.categoria_id)?.nome,item.saldo+' / '+item.minimo,low?'Repor':'Regular']:[item.nome];
+ cells.forEach((v,i)=>{const td=row.insertCell();td.textContent=v;if(i===4&&low)td.className='alert'});
+ row.insertCell().append(button('Editar',()=>edit(key,item)),button('Excluir',async()=>{if(confirm('Excluir '+item.nome+'?'))try{await call(key+'/'+item.id,'DELETE');await refresh()}catch(e){report(e)}}))
+ }}}
+function edit(key,item={}){
+ el('heading').textContent=(item.id?'Editar ':'Adicionar ')+(key==='produtos'?'produto':'categoria');
+ el('fields').replaceChildren();dlg.querySelector('.error').textContent='';
+ for(const [name,title] of (key==='produtos'?[['sku','SKU'],['nome','Nome'],['categoria_id','Categoria'],['saldo','Saldo'],['minimo','Mínimo']]:[['nome','Nome']])){
+ const label=document.createElement('label'),field=document.createElement(name==='categoria_id'?'select':'input');label.textContent=title;field.name=name;field.required=true;
+ if(name==='categoria_id')catalog.forEach(c=>field.add(new Option(c.nome,c.id)));
+ if(['saldo','minimo'].includes(name)){field.type='number';field.min=0;field.value=0}
+ if(item[name]!==undefined)field.value=item[name];label.append(field);el('fields').append(label)}
+ el('editor').onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));
+ for(const k of ['categoria_id','saldo','minimo'])if(k in data)data[k]=Number(data[k]);
+ try{await call(key+(item.id?'/'+item.id:''),item.id?'PUT':'POST',data);dlg.close();el('msg').textContent='';await refresh()}catch(e){dlg.querySelector('.error').textContent=e.message}};
+ dlg.showModal()}
+if(el('produtos'))refresh().catch(report);
+</script></html>
